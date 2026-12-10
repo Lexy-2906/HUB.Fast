@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VRAI OU FAUX // FAST AND FURIOUS // LEXY.DEV</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #06080d;
+            --bg-card: rgba(10, 14, 24, 0.92);
+            --cyan: #00e5ff;
+            --orange: #ff5900;
+            --orange-bright: #ff9500;
+            --gold: #ffcf70;
+            --red-alert: #ff1e1e;
+            --green-ok: #00ff9d;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--cyan);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px 20px 42px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(0, 229, 255, 0.14), transparent 45%),
+                radial-gradient(circle at 82% 14%, rgba(255, 89, 0, 0.16), transparent 45%),
+                radial-gradient(circle at 50% 88%, rgba(255, 180, 70, 0.10), transparent 55%),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(255, 255, 255, 0.015) 0px,
+                    rgba(255, 255, 255, 0.015) 2px,
+                    transparent 2px,
+                    transparent 10px
+                );
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+            background-size: 100% 3px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* --- BARRE SUPÉRIEURE PERMANENTE --- */
+        .top-nav {
+            z-index: 10;
+            width: 100%;
+            max-width: 1060px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid rgba(255, 89, 0, 0.45);
+        }
+
+        .nav-left, .nav-center, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            background: rgba(8, 12, 20, 0.9);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            padding: 8px 16px;
+            font-size: 0.86rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .btn-nav:hover {
+            background: var(--cyan);
+            color: var(--bg-dark);
+            font-weight: bold;
+            box-shadow: 0 0 16px rgba(0, 229, 255, 0.7);
+        }
+
+        .btn-reset {
+            color: var(--orange-bright);
+            border-color: var(--orange-bright);
+        }
+
+        .btn-reset:hover {
+            background: var(--orange);
+            color: var(--bg-dark);
+            border-color: var(--gold);
+            box-shadow: 0 0 18px rgba(255, 89, 0, 0.85);
+        }
+
+        .dev-badge {
+            color: var(--cyan);
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.85);
+            border: 1px solid rgba(0, 229, 255, 0.55);
+            background: rgba(6, 10, 18, 0.85);
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        /* --- ENCADRÉ ROUGE CLIGNOTANT SONDAGE --- */
+        .poll-alert-banner {
+            z-index: 5;
+            width: 100%;
+            max-width: 1060px;
+            margin-bottom: 22px;
+            padding: 12px 18px;
+            background: rgba(65, 5, 5, 0.88);
+            border: 2px solid var(--red-alert);
+            color: #ffffff;
+            text-align: center;
+            font-size: clamp(0.95rem, 2.2vw, 1.22rem);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-radius: 4px;
+            animation: blinkRedAlert 0.85s infinite alternate;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .alert-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff2a2a;
+            box-shadow: 0 0 12px #ff2a2a;
+            flex-shrink: 0;
+        }
+
+        @keyframes blinkRedAlert {
+            0% {
+                background: rgba(55, 4, 4, 0.78);
+                border-color: #990000;
+                box-shadow: 0 0 8px rgba(255, 30, 30, 0.35);
+                text-shadow: 0 0 6px rgba(255, 60, 60, 0.5);
+            }
+            100% {
+                background: rgba(165, 10, 10, 0.95);
+                border-color: #ff4d4d;
+                box-shadow: 0 0 28px rgba(255, 30, 30, 0.95), inset 0 0 16px rgba(255, 80, 80, 0.45);
+                text-shadow: 0 0 14px #ffffff, 0 0 22px #ff1e1e;
+            }
+        }
+
+        .main-container {
+            z-index: 3;
+            width: 100%;
+            max-width: 860px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- ÉCRAN D'ACCUEIL --- */
+        #introScreen {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            border-top: 4px solid var(--orange);
+            clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+            padding: 36px 30px;
+            text-align: center;
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.88), inset 0 0 30px rgba(0, 229, 255, 0.08);
+            backdrop-filter: blur(6px);
+        }
+
+        .intro-kicker {
+            color: var(--gold);
+            font-size: 0.85rem;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        #introScreen h1 {
+            font-size: clamp(2rem, 5vw, 3.1rem);
+            font-weight: normal;
+            color: var(--white);
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            text-shadow: 0 0 16px rgba(0, 229, 255, 0.85), 0 0 32px rgba(255, 89, 0, 0.7);
+            margin-bottom: 24px;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(5, 8, 15, 0.85);
+            border: 1px solid rgba(255, 149, 0, 0.38);
+            padding: 22px 24px;
+            margin-bottom: 28px;
+            line-height: 1.65;
+        }
+
+        .rules-box h2 {
+            color: var(--orange-bright);
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 149, 0, 0.25);
+            padding-bottom: 6px;
+        }
+
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #e6f4ff;
+            font-size: 0.95rem;
+        }
+
+        .rules-list li::before {
+            content: "► ";
+            color: var(--cyan);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--orange), #ff2a00);
+            color: var(--white);
+            border: 2px solid var(--gold);
+            padding: 15px 34px;
+            font-size: 1.12rem;
+            font-weight: bold;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+            box-shadow: 0 0 26px rgba(255, 89, 0, 0.7);
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.04);
+            background: linear-gradient(135deg, var(--cyan), #0099cc);
+            color: var(--bg-dark);
+            border-color: var(--white);
+            box-shadow: 0 0 34px rgba(0, 229, 255, 0.88);
+        }
+
+        /* --- ZONE DE JEU --- */
+        #gameScreen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hud-bar {
+            width: 100%;
+            background: rgba(8, 12, 20, 0.9);
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            border-left: 5px solid var(--orange);
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hud-counter {
+            font-size: 1.05rem;
+            color: var(--white);
+            letter-spacing: 2.5px;
+        }
+
+        .hud-score {
+            font-size: 0.95rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            background: rgba(255, 89, 0, 0.18);
+            border: 1px solid var(--orange-bright);
+            padding: 4px 12px;
+        }
+
+        .question-card {
+            width: 100%;
+            background: var(--bg-card);
+            border: 2px solid rgba(0, 229, 255, 0.5);
+            clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+            padding: 32px 26px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.88), inset 0 0 26px rgba(0, 229, 255, 0.08);
+        }
+
+        .question-tag {
+            font-size: 0.8rem;
+            color: var(--cyan);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .question-text {
+            font-size: clamp(1.25rem, 3vw, 1.72rem);
+            color: var(--white);
+            line-height: 1.5;
+            letter-spacing: 1px;
+            margin-bottom: 28px;
+            max-width: 720px;
+        }
+
+        .choices-grid {
+            width: 100%;
+            max-width: 620px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 560px) {
+            .choices-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .choice-btn {
+            background: rgba(8, 13, 24, 0.92);
+            color: var(--white);
+            border: 2px solid rgba(0, 229, 255, 0.55);
+            padding: 18px 20px;
+            font-size: 1.25rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            cursor: pointer;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            transition: all 0.22s ease;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            transform: translateY(-4px);
+            border-color: var(--orange-bright);
+            background: rgba(255, 89, 0, 0.2);
+            box-shadow: 0 0 22px rgba(255, 149, 0, 0.45);
+        }
+
+        .choice-btn:disabled {
+            cursor: default;
+            opacity: 0.55;
+        }
+
+        .choice-btn.picked-correct {
+            opacity: 1;
+            border-color: var(--green-ok);
+            background: rgba(0, 255, 157, 0.2);
+            color: var(--green-ok);
+            box-shadow: 0 0 24px rgba(0, 255, 157, 0.55);
+        }
+
+        .choice-btn.picked-wrong {
+            opacity: 1;
+            border-color: var(--red-alert);
+            background: rgba(255, 30, 30, 0.22);
+            color: #ff6b6b;
+            box-shadow: 0 0 24px rgba(255, 30, 30, 0.55);
+        }
+
+        .choice-btn.reveal-answer {
+            opacity: 1;
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .feedback-box {
+            display: none;
+            width: 100%;
+            max-width: 680px;
+            background: rgba(5, 8, 15, 0.9);
+            border-left: 4px solid var(--gold);
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            text-align: left;
+            color: #e6f4ff;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .feedback-status {
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .btn-next {
+            display: none;
+            background: linear-gradient(135deg, var(--cyan), #0099cc);
+            color: var(--bg-dark);
+            border: 2px solid var(--white);
+            padding: 13px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .btn-next:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 24px rgba(0, 229, 255, 0.85);
+        }
+
+        /* --- ÉCRAN DE FIN PLEIN ÉCRAN (VICTORY / GAME OVER) --- */
+        #resultOverlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(20, 24, 38, 0.97) 0%, rgba(4, 6, 10, 0.99) 100%);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px 30px;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        #resultOverlay.active {
+            display: flex;
+            animation: fadeInResult 0.4s ease forwards;
+        }
+
+        @keyframes fadeInResult {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-box {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(10, 14, 24, 0.92);
+            border: 2px solid var(--cyan);
+            clip-path: polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px);
+            padding: 40px 28px;
+        }
+
+        .result-box.victory {
+            border-color: var(--green-ok);
+            box-shadow: 0 0 45px rgba(0, 255, 157, 0.35), 0 0 70px rgba(0, 229, 255, 0.25);
+        }
+
+        .result-box.gameover {
+            border-color: var(--red-alert);
+            box-shadow: 0 0 45px rgba(255, 30, 30, 0.4), 0 0 70px rgba(255, 89, 0, 0.25);
+        }
+
+        .result-verdict {
+            font-size: clamp(2.4rem, 6.5vw, 4.2rem);
+            letter-spacing: 7px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .victory .result-verdict {
+            color: var(--green-ok);
+            text-shadow: 0 0 22px rgba(0, 255, 157, 0.85), 0 0 40px rgba(0, 229, 255, 0.5);
+        }
+
+        .gameover .result-verdict {
+            color: #ff3b3b;
+            text-shadow: 0 0 22px rgba(255, 30, 30, 0.9), 0 0 40px rgba(255, 89, 0, 0.5);
+        }
+
+        .result-score {
+            font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+            color: var(--white);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .result-sub {
+            font-size: 1rem;
+            color: var(--gold);
+            letter-spacing: 2.5px;
+            margin-bottom: 32px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- BARRE SUPÉRIEURE PERMANENTE -->
+    <header class="top-nav">
+        <div class="nav-left">
+            <a href="index.html" class="btn-nav">◄ ACCUEIL HUB</a>
+        </div>
+        <div class="nav-center">
+            <button type="button" class="btn-nav btn-reset" id="btnResetGame">↺ RÉINITIALISER</button>
+        </div>
+        <div class="nav-right">
+            <span class="dev-badge">DEV: LEXY.DEV</span>
+        </div>
+    </header>
+
+    <!-- ENCADRÉ ROUGE CLIGNOTANT SONDAGE -->
+    <div class="poll-alert-banner">
+        <span class="alert-dot"></span>
+        <span>RÉPONDRE DANS LE SONDAGE EN HAUT À GAUCHE</span>
+        <span class="alert-dot"></span>
+    </div>
+
+    <main class="main-container">
+        <!-- ÉCRAN D'ACCUEIL DU JEU -->
+        <section id="introScreen">
+            <div class="intro-kicker">MODULE 03 // 25 QUESTIONS // ORDRE ALÉATOIRE</div>
+            <h1>VRAI OU FAUX</h1>
+
+            <div class="rules-box">
+                <h2>RÈGLES DU JEU</h2>
+                <ul class="rules-list">
+                    <li><strong>25 affirmations</strong> sur la saga Fast & Furious sont posées dans un ordre aléatoire à chaque partie.</li>
+                    <li>Les positions des boutons <strong>VRAI</strong> et <strong>FAUX</strong> sont mélangées à chaque question sans réponse présélectionnée.</li>
+                    <li>Les joueurs votent dans le <strong>sondage en haut à gauche</strong>, puis tu cliques sur la réponse choisie pour valider.</li>
+                    <li>À la fin des 25 questions : <strong>20/25 ou plus = VICTORY</strong>, en dessous de 20/25 = <strong>GAME OVER</strong>.</li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn-primary" id="btnStartGame">
+                LANCER VRAI OU FAUX
+            </button>
+        </section>
+
+        <!-- ZONE DE JEU -->
+        <section id="gameScreen">
+            <div class="hud-bar">
+                <span class="hud-counter" id="qCounter">QUESTION 1 / 25</span>
+                <span class="hud-score" id="scoreHud">SCORE : 0 / 25</span>
+            </div>
+
+            <div class="question-card">
+                <div class="question-tag">AFFIRMATION FAST & FURIOUS</div>
+                <div class="question-text" id="questionText">Chargement de la question...</div>
+
+                <div class="choices-grid" id="choicesGrid"></div>
+
+                <div class="feedback-box" id="feedbackBox">
+                    <div class="feedback-status" id="feedbackStatus"></div>
+                    <div id="feedbackDetail"></div>
+                </div>
+
+                <button type="button" class="btn-next" id="btnNextQ">QUESTION SUIVANTE ►</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ÉCRAN FINAL PLEIN ÉCRAN -->
+    <div id="resultOverlay">
+        <div class="result-box" id="resultBox">
+            <div class="result-verdict" id="resultVerdict">VICTORY</div>
+            <div class="result-score" id="resultScore">SCORE : 20 / 25</div>
+            <div class="result-sub" id="resultSub">OBJECTIF ATTEINT (MINIMUM 20 / 25)</div>
+            <div class="result-actions">
+                <button type="button" class="btn-primary" id="btnReplayGame">NOUVELLE PARTIE ALÉATOIRE</button>
+                <a href="index.html" class="btn-nav">◄ RETOUR ACCUEIL HUB</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUESTIONS_25 = [
+            { statement: "Dans le premier Fast and Furious (2001), Brian O'Conner conduit une Mitsubishi Eclipse verte avant de reconstruire une Toyota Supra orange.", answer: true, note: "Vrai : il roule en Eclipse verte au début du film avant de remettre en état une Supra orange." },
+            { statement: "Dominic Toretto est le frère cadet de Jakob Toretto.", answer: false, note: "Faux : Dominic est le frère aîné de Jakob." },
+            { statement: "Han Lue est étroitement associé à la Mazda RX-7 VeilSide Fortune dans Tokyo Drift.", answer: true, note: "Vrai : cette RX-7 orange et noire est l'une des voitures les plus iconiques de Han." },
+            { statement: "Letty Ortiz a perdu la mémoire après une explosion dans Fast & Furious 4.", answer: false, note: "Faux : son amnésie survient après les événements de Fast & Furious 6 / au début de Fast & Furious 7." },
+            { statement: "Roman Pearce et Brian O'Conner se connaissaient déjà avant les événements de 2 Fast 2 Furious.", answer: true, note: "Vrai : ce sont des amis d'enfance qui se retrouvent à Miami." },
+            { statement: "Sean Boswell devient le nouveau Drift King de Tokyo en battant Han Lue.", answer: false, note: "Faux : Sean remporte la course face à Takashi, le Drift King." },
+            { statement: "Luke Hobbs fait sa première apparition dans Fast Five (2011) à Rio de Janeiro.", answer: true, note: "Vrai : il entre en scène dans Fast Five pour traquer Dom et son équipe." },
+            { statement: "Tej Parker est un ancien pilote de NASCAR reconverti en mécanicien à Miami.", answer: false, note: "Faux : Tej est un génie de l'informatique, de l'électronique et de la mécanique." },
+            { statement: "Gisele Yashar roule à moto (notamment une Ducati) aux côtés de Han avant Fast & Furious 6.", answer: true, note: "Vrai : elle forme un duo célèbre avec Han avant de se sacrifier dans Fast & Furious 6." },
+            { statement: "Mia Toretto a un enfant avec Roman Pearce.", answer: false, note: "Faux : Mia a des enfants avec Brian O'Conner." },
+            { statement: "Deckard Shaw apparaît pour la première fois dans la scène post-générique de Fast & Furious 6.", answer: true, note: "Vrai : la scène finale révèle qu'il est lié à l'accident de Han." },
+            { statement: "Cipher dirige une organisation criminelle appelée « Le Projet Ares ».", answer: false, note: "Faux : Cipher est une cyber-terroriste indépendante." },
+            { statement: "Ramsey est la hackeuse qui a créé le programme L'Œil de Dieu dans Fast & Furious 7.", answer: true, note: "Vrai : l'équipe doit la récupérer pour accéder à L'Œil de Dieu." },
+            { statement: "Owen Shaw est le père de Deckard et Hattie Shaw.", answer: false, note: "Faux : Owen est leur frère ; leur mère est Magdalene Shaw." },
+            { statement: "Vince fait partie de la bande d'origine de Dominic Toretto à Los Angeles dès le premier film.", answer: true, note: "Vrai : il est présent dès le premier film aux côtés de Dom, Letty, Mia et Leon." },
+            { statement: "Jesse conduit une Honda Civic rouge lors de la course contre Johnny Tran dans le premier film.", answer: false, note: "Faux : Jesse conduit une Volkswagen Jetta blanche." },
+            { statement: "Monica Fuentes est un agent infiltré qui collabore avec Brian O'Conner dans 2 Fast 2 Furious.", answer: true, note: "Vrai : elle travaille sous couverture pour faire tomber Carter Verone." },
+            { statement: "Twinkie et Neela sont originaires de Londres dans Tokyo Drift.", answer: false, note: "Faux : l'intrigue de Tokyo Drift se déroule au Japon, à Tokyo." },
+            { statement: "Carter Verone est le baron de la drogue affronté par Brian et Roman à Miami dans 2 Fast 2 Furious.", answer: true, note: "Vrai : il est l'antagoniste principal de 2 Fast 2 Furious." },
+            { statement: "Elena Neves est une ancienne pilote de rue de Los Angeles devenue policière.", answer: false, note: "Faux : Elena est une policière / officière DSS de Rio de Janeiro." },
+            { statement: "Mr. Nobody est un agent secret qui recrute la famille Toretto pour des missions mondiales.", answer: true, note: "Vrai : il dirige une unité secrète et collabore avec Dom et son équipe." },
+            { statement: "Leon fait partie de l'équipe de Dom dans Fast & Furious 8.", answer: false, note: "Faux : Leon apparaît dans le premier film et ne revient pas dans la suite principale." },
+            { statement: "Suki est une pilote de course de rue à Miami qui roule sur une Honda S2000 rose dans 2 Fast 2 Furious.", answer: true, note: "Vrai : sa Honda S2000 rose est culte dans 2 Fast 2 Furious." },
+            { statement: "Dante Reyes est le frère de Carter Verone.", answer: false, note: "Faux : Dante est le fils d'Hernan Reyes, le baron de Fast Five." },
+            { statement: "Hattie Shaw est un agent du MI6 et la sœur de Deckard et Owen Shaw dans Hobbs & Shaw.", answer: true, note: "Vrai : elle est agent du MI6 et fait équipe avec Hobbs et son frère Deckard." }
+        ];
+
+        const introScreen = document.getElementById('introScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultOverlay = document.getElementById('resultOverlay');
+        const resultBox = document.getElementById('resultBox');
+
+        const qCounter = document.getElementById('qCounter');
+        const scoreHud = document.getElementById('scoreHud');
+        const questionText = document.getElementById('questionText');
+        const choicesGrid = document.getElementById('choicesGrid');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const feedbackStatus = document.getElementById('feedbackStatus');
+        const feedbackDetail = document.getElementById('feedbackDetail');
+        const btnNextQ = document.getElementById('btnNextQ');
+
+        let deck = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame() {
+            deck = shuffleArray(QUESTIONS_25);
+            currentIndex = 0;
+            score = 0;
+            answered = false;
+
+            resultOverlay.classList.remove('active');
+            introScreen.style.display = 'none';
+            gameScreen.style.display = 'flex';
+            renderQuestion();
+        }
+
+        function resetToIntro() {
+            answered = false;
+            resultOverlay.classList.remove('active');
+            gameScreen.style.display = 'none';
+            introScreen.style.display = 'block';
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const q = deck[currentIndex];
+
+            qCounter.textContent = `QUESTION ${currentIndex + 1} / ${deck.length}`;
+            scoreHud.textContent = `SCORE : ${score} / ${deck.length}`;
+            questionText.textContent = q.statement;
+
+            feedbackBox.style.display = 'none';
+            btnNextQ.style.display = 'none';
+            btnNextQ.textContent = currentIndex === deck.length - 1
+                ? "VOIR LE RÉSULTAT FINAL ►"
+                : "QUESTION SUIVANTE ►";
+
+            // Mélange aléatoire de l'ordre VRAI / FAUX à chaque question
+            const options = shuffleArray([
+                { label: "VRAI", value: true },
+                { label: "FAUX", value: false }
+            ]);
+
+            choicesGrid.innerHTML = "";
+            options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "choice-btn";
+                btn.textContent = opt.label;
+                btn.dataset.value = String(opt.value);
+                btn.addEventListener("click", () => handleAnswer(opt.value, btn));
+                choicesGrid.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(chosenValue, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const q = deck[currentIndex];
+            const isCorrect = chosenValue === q.answer;
+            if (isCorrect) {
+                score++;
+                scoreHud.textContent = `SCORE : ${score} / ${deck.length}`;
+            }
+
+            const allBtns = choicesGrid.querySelectorAll(".choice-btn");
+            allBtns.forEach(b => {
+                b.disabled = true;
+                const btnVal = b.dataset.value === "true";
+                if (b === clickedBtn) {
+                    b.classList.add(isCorrect ? "picked-correct" : "picked-wrong");
+                } else if (btnVal === q.answer) {
+                    b.classList.add("reveal-answer");
+                }
+            });
+
+            feedbackBox.style.display = "block";
+            feedbackStatus.textContent = isCorrect ? "BONNE RÉPONSE (+1)" : "MAUVAISE RÉPONSE (0)";
+            feedbackStatus.style.color = isCorrect ? "var(--green-ok)" : "#ff5252";
+            feedbackDetail.textContent = q.note;
+
+            btnNextQ.style.display = "inline-block";
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < deck.length) {
+                renderQuestion();
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const isVictory = score >= 20;
+            resultBox.className = "result-box " + (isVictory ? "victory" : "gameover");
+            document.getElementById("resultVerdict").textContent = isVictory ? "VICTORY" : "GAME OVER";
+            document.getElementById("resultScore").textContent = `SCORE : ${score} / ${deck.length}`;
+            document.getElementById("resultSub").textContent = isVictory
+                ? "QUALIFIÉ : SCORE SUPÉRIEUR OU ÉGAL À 20 / 25"
+                : "ÉLIMINÉ : SCORE INFÉRIEUR À 20 / 25";
+            resultOverlay.classList.add("active");
+        }
+
+        document.getElementById("btnStartGame").addEventListener("click", startGame);
+        document.getElementById("btnReplayGame").addEventListener("click", startGame);
+        document.getElementById("btnResetGame").addEventListener("click", resetToIntro);
+        btnNextQ.addEventListener("click", nextQuestion);
+
+        // --- FOND ANIMÉ ---
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        function resizeBg() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+
+        const streaks = Array.from({ length: 45 }, () => ({
+            x: Math.random() * bgCanvas.width,
+            y: Math.random() * bgCanvas.height,
+            len: Math.random() * 120 + 40,
+            speed: Math.random() * 5 + 2.5,
+            orange: Math.random() > 0.65,
+            alpha: Math.random() * 0.25 + 0.08
+        }));
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            for (const s of streaks) {
+                bgCtx.strokeStyle = s.orange
+                    ? `rgba(255, 89, 0, ${s.alpha})`
+                    : `rgba(0, 229, 255, ${s.alpha})`;
+                bgCtx.lineWidth = 1.5;
+                bgCtx.beginPath();
+                bgCtx.moveTo(s.x, s.y);
+                bgCtx.lineTo(s.x + s.len, s.y);
+                bgCtx.stroke();
+
+                s.x += s.speed;
+                if (s.x > bgCanvas.width) {
+                    s.x = -s.len;
+                    s.y = Math.random() * bgCanvas.height;
+                }
+            }
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+    </script>
+</body>
+</html>

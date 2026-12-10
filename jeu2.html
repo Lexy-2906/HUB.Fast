@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUI SUIS-JE ? // FAST AND FURIOUS // LEXY.DEV</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #06080d;
+            --bg-card: rgba(10, 14, 24, 0.92);
+            --cyan: #00e5ff;
+            --orange: #ff5900;
+            --orange-bright: #ff9500;
+            --gold: #ffcf70;
+            --red-alert: #ff1e1e;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--cyan);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px 20px 42px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(0, 229, 255, 0.14), transparent 45%),
+                radial-gradient(circle at 82% 14%, rgba(255, 89, 0, 0.16), transparent 45%),
+                radial-gradient(circle at 50% 88%, rgba(255, 180, 70, 0.10), transparent 55%),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(255, 255, 255, 0.015) 0px,
+                    rgba(255, 255, 255, 0.015) 2px,
+                    transparent 2px,
+                    transparent 10px
+                );
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+            background-size: 100% 3px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* --- BARRE SUPÉRIEURE PERMANENTE --- */
+        .top-nav {
+            z-index: 10;
+            width: 100%;
+            max-width: 1060px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid rgba(255, 89, 0, 0.45);
+        }
+
+        .nav-left, .nav-center, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            background: rgba(8, 12, 20, 0.9);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            padding: 8px 16px;
+            font-size: 0.86rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .btn-nav:hover {
+            background: var(--cyan);
+            color: var(--bg-dark);
+            font-weight: bold;
+            box-shadow: 0 0 16px rgba(0, 229, 255, 0.7);
+        }
+
+        .btn-reset {
+            color: var(--orange-bright);
+            border-color: var(--orange-bright);
+        }
+
+        .btn-reset:hover {
+            background: var(--orange);
+            color: var(--bg-dark);
+            border-color: var(--gold);
+            box-shadow: 0 0 18px rgba(255, 89, 0, 0.85);
+        }
+
+        .dev-badge {
+            color: var(--cyan);
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.85);
+            border: 1px solid rgba(0, 229, 255, 0.55);
+            background: rgba(6, 10, 18, 0.85);
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        /* --- ENCADRÉ ROUGE CLIGNOTANT RÉPONSE DANS LE CHAT --- */
+        .chat-prompt-banner {
+            z-index: 5;
+            width: 100%;
+            max-width: 1060px;
+            margin-bottom: 22px;
+            padding: 12px 18px;
+            background: rgba(65, 5, 5, 0.88);
+            border: 2px solid var(--red-alert);
+            color: #ffffff;
+            text-align: center;
+            font-size: clamp(0.95rem, 2.2vw, 1.22rem);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-radius: 4px;
+            animation: blinkRedAlert 0.85s infinite alternate;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .alert-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff2a2a;
+            box-shadow: 0 0 12px #ff2a2a;
+            flex-shrink: 0;
+        }
+
+        @keyframes blinkRedAlert {
+            0% {
+                background: rgba(55, 4, 4, 0.78);
+                border-color: #990000;
+                box-shadow: 0 0 8px rgba(255, 30, 30, 0.35);
+                text-shadow: 0 0 6px rgba(255, 60, 60, 0.5);
+            }
+            100% {
+                background: rgba(165, 10, 10, 0.95);
+                border-color: #ff4d4d;
+                box-shadow: 0 0 28px rgba(255, 30, 30, 0.95), inset 0 0 16px rgba(255, 80, 80, 0.45);
+                text-shadow: 0 0 14px #ffffff, 0 0 22px #ff1e1e;
+            }
+        }
+
+        .main-container {
+            z-index: 3;
+            width: 100%;
+            max-width: 820px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- ÉCRAN D'ACCUEIL DU JEU --- */
+        #introScreen {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            border-top: 4px solid var(--orange);
+            clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+            padding: 36px 30px;
+            text-align: center;
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.88), inset 0 0 30px rgba(0, 229, 255, 0.08);
+            backdrop-filter: blur(6px);
+        }
+
+        .intro-kicker {
+            color: var(--gold);
+            font-size: 0.85rem;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        #introScreen h1 {
+            font-size: clamp(2rem, 5vw, 3.1rem);
+            font-weight: normal;
+            color: var(--white);
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            text-shadow: 0 0 16px rgba(0, 229, 255, 0.85), 0 0 32px rgba(255, 89, 0, 0.7);
+            margin-bottom: 24px;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(5, 8, 15, 0.85);
+            border: 1px solid rgba(255, 149, 0, 0.38);
+            padding: 22px 24px;
+            margin-bottom: 28px;
+            line-height: 1.65;
+        }
+
+        .rules-box h2 {
+            color: var(--orange-bright);
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 149, 0, 0.25);
+            padding-bottom: 6px;
+        }
+
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #e6f4ff;
+            font-size: 0.95rem;
+        }
+
+        .rules-list li::before {
+            content: "► ";
+            color: var(--cyan);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--orange), #ff2a00);
+            color: var(--white);
+            border: 2px solid var(--gold);
+            padding: 15px 34px;
+            font-size: 1.12rem;
+            font-weight: bold;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+            box-shadow: 0 0 26px rgba(255, 89, 0, 0.7);
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.04);
+            background: linear-gradient(135deg, var(--cyan), #0099cc);
+            color: var(--bg-dark);
+            border-color: var(--white);
+            box-shadow: 0 0 34px rgba(0, 229, 255, 0.88);
+        }
+
+        /* --- ZONE DE JEU --- */
+        #gameScreen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hud-bar {
+            width: 100%;
+            background: rgba(8, 12, 20, 0.9);
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            border-left: 5px solid var(--orange);
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hud-counter {
+            font-size: 1.05rem;
+            color: var(--white);
+            letter-spacing: 2.5px;
+        }
+
+        .hud-stage {
+            font-size: 0.88rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            background: rgba(255, 89, 0, 0.18);
+            border: 1px solid var(--orange-bright);
+            padding: 4px 12px;
+        }
+
+        .mystery-card {
+            width: 100%;
+            background: var(--bg-card);
+            border: 2px solid rgba(0, 229, 255, 0.5);
+            clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+            padding: 28px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.88), inset 0 0 26px rgba(0, 229, 255, 0.08);
+        }
+
+        .image-box {
+            width: 310px;
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            padding: 5px;
+            background: linear-gradient(135deg, var(--cyan), var(--orange), var(--gold));
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.35);
+            margin-bottom: 20px;
+        }
+
+        .image-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 9px;
+            overflow: hidden;
+            background: #080c14;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #pixelCanvas {
+            width: 100%;
+            height: 100%;
+            display: none;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        #revealedImg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: none;
+        }
+
+        .placeholder-msg {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 16px;
+        }
+
+        .reveal-banner {
+            min-height: 54px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .mystery-label {
+            font-size: 1.25rem;
+            color: var(--cyan);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .revealed-name {
+            display: none;
+            font-size: clamp(1.6rem, 4vw, 2.3rem);
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-shadow: 0 0 18px rgba(255, 149, 0, 0.9);
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .btn-step {
+            background: rgba(8, 13, 24, 0.92);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            padding: 12px 18px;
+            font-size: 0.88rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .btn-step:hover:not(:disabled) {
+            background: var(--cyan);
+            color: var(--bg-dark);
+            font-weight: bold;
+            box-shadow: 0 0 16px rgba(0, 229, 255, 0.75);
+        }
+
+        .btn-step:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-reveal {
+            background: linear-gradient(135deg, var(--orange), #ff2a00);
+            color: var(--white);
+            border: 2px solid var(--gold);
+            padding: 12px 24px;
+            font-size: 0.94rem;
+            font-weight: bold;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .btn-reveal:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 22px rgba(255, 89, 0, 0.85);
+        }
+
+        .btn-next {
+            display: none;
+            background: linear-gradient(135deg, #00b871, #00e5ff);
+            color: var(--bg-dark);
+            border: 2px solid var(--white);
+            padding: 12px 26px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 0 22px rgba(0, 229, 255, 0.65);
+            transition: all 0.22s ease;
+        }
+
+        .btn-next:hover {
+            transform: scale(1.04);
+        }
+
+        /* --- ÉCRAN DE FIN --- */
+        #endScreen {
+            display: none;
+            width: 100%;
+            background: var(--bg-card);
+            border: 2px solid var(--gold);
+            clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+            padding: 36px 28px;
+            text-align: center;
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.9);
+        }
+
+        #endScreen h2 {
+            font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+            color: var(--white);
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            text-shadow: 0 0 16px var(--cyan), 0 0 30px var(--orange);
+            margin-bottom: 14px;
+        }
+
+        #endScreen p {
+            color: var(--gold);
+            font-size: 1rem;
+            letter-spacing: 2px;
+            margin-bottom: 26px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- BARRE SUPÉRIEURE PERMANENTE -->
+    <header class="top-nav">
+        <div class="nav-left">
+            <a href="index.html" class="btn-nav">◄ ACCUEIL HUB</a>
+        </div>
+        <div class="nav-center">
+            <button type="button" class="btn-nav btn-reset" id="btnResetGame">↺ RÉINITIALISER</button>
+        </div>
+        <div class="nav-right">
+            <span class="dev-badge">DEV: LEXY.DEV</span>
+        </div>
+    </header>
+
+    <!-- ENCADRÉ ROUGE CLIGNOTANT RÉPONSE DANS LE CHAT -->
+    <div class="chat-prompt-banner">
+        <span class="alert-dot"></span>
+        <span>RÉPONDEZ DIRECTEMENT DANS LE CHAT</span>
+        <span class="alert-dot"></span>
+    </div>
+
+    <main class="main-container">
+        <!-- ÉCRAN D'ACCUEIL DU JEU -->
+        <section id="introScreen">
+            <div class="intro-kicker">MODULE 02 // 20 PERSONNAGES // DÉFI VISUEL</div>
+            <h1>QUI SUIS-JE ?</h1>
+
+            <div class="rules-box">
+                <h2>RÈGLES DU JEU</h2>
+                <ul class="rules-list">
+                    <li><strong>20 personnages</strong> de Fast & Furious apparaissent un par un dans un ordre aléatoire.</li>
+                    <li>Chaque image commence <strong>très pixelisée</strong>, passe ensuite en <strong>pixelisation moyenne</strong>, puis en <strong>léger flou</strong>.</li>
+                    <li>Les joueurs donnent leur réponse <strong>directement dans le chat</strong>.</li>
+                    <li>Utilise le bouton <strong>« Révéler le personnage »</strong> pour afficher l'image nette et le nom, puis passe au suivant.</li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn-primary" id="btnStartGame">
+                LANCER QUI SUIS-JE ?
+            </button>
+        </section>
+
+        <!-- ZONE DE JEU -->
+        <section id="gameScreen">
+            <div class="hud-bar">
+                <span class="hud-counter" id="charCounter">PERSONNAGE 1 / 20</span>
+                <span class="hud-stage" id="stageBadge">ÉTAPE 1 : TRÈS PIXELISÉ</span>
+            </div>
+
+            <div class="mystery-card">
+                <div class="image-box">
+                    <div class="image-inner">
+                        <canvas id="pixelCanvas" width="320" height="320"></canvas>
+                        <img id="revealedImg" alt="Personnage mystère" referrerpolicy="no-referrer">
+                        <div class="placeholder-msg" id="placeholderMsg">AJOUTE L'URL DE L'IMAGE<br>DANS LE CODE</div>
+                    </div>
+                </div>
+
+                <div class="reveal-banner">
+                    <div class="mystery-label" id="mysteryLabel">QUI SUIS-JE ?</div>
+                    <div class="revealed-name" id="revealedName">DOMINIC TORETTO</div>
+                </div>
+
+                <div class="controls-row">
+                    <button type="button" class="btn-step" id="btnMediumPixel">2. PIXEL MOYEN</button>
+                    <button type="button" class="btn-step" id="btnLightBlur">3. LÉGER FLOU</button>
+                    <button type="button" class="btn-reveal" id="btnReveal">RÉVÉLER LE PERSONNAGE</button>
+                    <button type="button" class="btn-next" id="btnNextChar">PERSONNAGE SUIVANT ►</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ÉCRAN DE FIN -->
+        <section id="endScreen">
+            <h2>TOUS LES PERSONNAGES ONT ÉTÉ JOUÉS</h2>
+            <p>LES 20 PERSONNAGES FAST & FURIOUS ONT PASSÉ L'ÉPREUVE.</p>
+            <button type="button" class="btn-primary" id="btnReplayGame">
+                REJOUER UNE NOUVELLE SÉRIE
+            </button>
+        </section>
+    </main>
+
+    <script>
+        // =========================================================================
+        // COLLE TES URLS D'IMAGES DANS "photo" POUR CHACUN DES 20 PERSONNAGES
+        // =========================================================================
+        const CHARACTERS_20 = [
+            { name: "Dominic Toretto", photo: "https://m.media-amazon.com/images/M/MV5BMTMwOTgxNjg1OV5BMl5BanBnXkFtZTcwNTcyNzE5NA@@._V1_.jpg" },
+            { name: "Brian O’Conner", photo: "https://i.pinimg.com/736x/83/d5/86/83d586d4a10267baef8f802137b5feb8.jpg" },
+            { name: "Letty Ortiz", photo: "https://static.wikia.nocookie.net/fastandfurious/images/d/df/Letty_Fast_7.jpg/revision/latest?cb=20150322195341&path-prefix=fr" },
+            { name: "Mia Toretto", photo: "https://www.fredzone.org/wp-content/uploads/2022/04/Jordana-Brewster-dans-la-saga-Fast-and-Furious-1000x667.jpg" },
+            { name: "Roman Pearce", photo: "https://static0.srcdn.com/wordpress/wp-content/uploads/2017/03/Fate-of-the-Furious-Tyrese-Gibson-Roman-Pearce.jpg?q=70&fit=crop&w=825&dpr=1" },
+            { name: "Tej Parker", photo: "https://static.wikia.nocookie.net/fastandfurious/images/0/09/Promo_7.54.jpg/revision/latest?cb=20150322192313&path-prefix=fr" },
+            { name: "Han Lue", photo: "https://heroichollywood.com/wp-content/uploads/2019/10/Fast_and_Furious_Justice_For_Han.jpg" },
+            { name: "Gisele Yashar", photo: "https://static.wikia.nocookie.net/villains/images/9/92/GiseleVillain.png/revision/latest?cb=20170421015049" },
+            { name: "Luke Hobbs", photo: "https://media.cnn.com/api/v1/images/stellar/prod/230601161203-dwayne-johnson-luke-hobbs-returns-restricted.jpg?c=original" },
+            { name: "Deckard Shaw", photo: "https://static.wikia.nocookie.net/fastandfurious/images/c/cf/Deckard_shaw.png/revision/latest?cb=20150809144133&path-prefix=fr" },
+            { name: "Ramsey", photo: "https://m.media-amazon.com/images/M/MV5BNGVjOGYxNDItODBhOS00NWYzLTg5NzItZjliOGU0NDE3NmVkXkEyXkFqcGc@._V1_.jpg" },
+            { name: "Jakob Toretto", photo: "https://fastandthefurious.nl/uploads/thumbs/_small/jakob-toretto.jpg" },
+            { name: "Elena Neves", photo: "https://static.wikia.nocookie.net/p__/images/0/0a/Elsa_Pataky_as_Elena_Neves_1.jpg/revision/latest?cb=20200526121115&path-prefix=protagonist" },
+            { name: "Sean Boswell", photo: "https://static.wikia.nocookie.net/fastandfurious/images/3/3b/Sean-F9.jpg/revision/latest/thumbnail/width/360/height/450?cb=20210802031313" },
+            { name: "Cipher", photo: "https://imgsrc.cineserie.com/2019/09/fast-and-furious-9-premiere-image-de-charlize-theron-en-cipher.jpg?width=&height=&aspect_ratio=:" },
+            { name: "Dante Reyes", photo: "https://static.wikia.nocookie.net/universalstudios/images/d/dc/Fast-x-trailer.png.webp/revision/latest?cb=20230405022126" },
+            { name: "Owen Shaw", photo: "https://static.wikia.nocookie.net/heroesvillains/images/3/3b/Owen_Shaw.jpg/revision/latest?cb=20170708114836" },
+            { name: "Mr. Nobody", photo: "https://static.wikia.nocookie.net/p__/images/f/fb/Mr._Nobody.jpg/revision/latest?cb=20160307032943&path-prefix=protagonist" },
+            { name: "Vince", photo: "https://static.wikia.nocookie.net/fastandfurious/images/8/80/Fast_Five_-_Vince.jpg/revision/latest?cb=20210103053233" },
+            { name: "Brian Marcos Toretto", photo: "https://fastandthefurious.nl/uploads/thumbs/_medium/Leo-Abelo-Perry-Fast-X.jpg" }
+        ];
+
+        const introScreen = document.getElementById('introScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const endScreen = document.getElementById('endScreen');
+
+        const charCounter = document.getElementById('charCounter');
+        const stageBadge = document.getElementById('stageBadge');
+        const pixelCanvas = document.getElementById('pixelCanvas');
+        const pCtx = pixelCanvas.getContext('2d');
+        const revealedImg = document.getElementById('revealedImg');
+        const placeholderMsg = document.getElementById('placeholderMsg');
+        const mysteryLabel = document.getElementById('mysteryLabel');
+        const revealedName = document.getElementById('revealedName');
+
+        const btnMediumPixel = document.getElementById('btnMediumPixel');
+        const btnLightBlur = document.getElementById('btnLightBlur');
+        const btnReveal = document.getElementById('btnReveal');
+        const btnNextChar = document.getElementById('btnNextChar');
+
+        let queue = [];
+        let currentIndex = 0;
+        let currentStage = 1; // 1 = très pixelisé, 2 = pixel moyen, 3 = léger flou, 4 = révélé
+        let loadedSourceImg = null;
+        let currentLoadToken = 0;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame() {
+            queue = shuffleArray(CHARACTERS_20);
+            currentIndex = 0;
+            introScreen.style.display = 'none';
+            endScreen.style.display = 'none';
+            gameScreen.style.display = 'flex';
+            loadCharacter(queue[currentIndex]);
+        }
+
+        function resetToIntro() {
+            currentLoadToken++;
+            loadedSourceImg = null;
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'none';
+            introScreen.style.display = 'block';
+        }
+
+        function hideVisualsImmediately() {
+            revealedImg.style.display = 'none';
+            revealedImg.style.filter = 'none';
+            revealedImg.removeAttribute('src');
+            pixelCanvas.style.display = 'none';
+            pixelCanvas.style.filter = 'none';
+            pCtx.clearRect(0, 0, pixelCanvas.width, pixelCanvas.height);
+            placeholderMsg.style.display = 'none';
+            mysteryLabel.style.display = 'block';
+            revealedName.style.display = 'none';
+            btnNextChar.style.display = 'none';
+            btnReveal.style.display = 'inline-block';
+        }
+
+        function loadCharacter(char) {
+            currentLoadToken++;
+            const token = currentLoadToken;
+            loadedSourceImg = null;
+            currentStage = 1;
+
+            hideVisualsImmediately();
+            charCounter.textContent = `PERSONNAGE ${currentIndex + 1} / ${queue.length}`;
+            revealedName.textContent = char.name;
+            updateButtonsAndBadge();
+
+            const url = (char.photo || "").trim();
+            if (!url) {
+                placeholderMsg.style.display = 'block';
+                return;
+            }
+
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.referrerPolicy = "no-referrer";
+
+            img.onload = () => {
+                if (token !== currentLoadToken) return;
+                loadedSourceImg = img;
+                applyCurrentStageVisual(url);
+            };
+
+            img.onerror = () => {
+                if (token !== currentLoadToken) return;
+                const fallbackImg = new Image();
+                fallbackImg.referrerPolicy = "no-referrer";
+                fallbackImg.onload = () => {
+                    if (token !== currentLoadToken) return;
+                    loadedSourceImg = fallbackImg;
+                    applyCurrentStageVisual(url);
+                };
+                fallbackImg.onerror = () => {
+                    if (token !== currentLoadToken) return;
+                    placeholderMsg.style.display = 'block';
+                };
+                fallbackImg.src = url;
+            };
+
+            img.src = url;
+        }
+
+        function drawCoverToCanvas(img, targetCtx, cw, ch) {
+            const imgRatio = img.width / img.height;
+            const canvasRatio = cw / ch;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+
+            if (imgRatio > canvasRatio) {
+                sw = img.height * canvasRatio;
+                sx = (img.width - sw) / 2;
+            } else {
+                sh = img.width / canvasRatio;
+                sy = 0;
+            }
+            targetCtx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+        }
+
+        function renderPixelated(blockSize, blurPx) {
+            if (!loadedSourceImg) return;
+            pixelCanvas.style.display = 'block';
+            revealedImg.style.display = 'none';
+            pixelCanvas.style.filter = blurPx > 0 ? `blur(${blurPx}px)` : 'none';
+
+            const w = pixelCanvas.width;
+            const h = pixelCanvas.height;
+            const smallW = Math.max(4, Math.floor(w / blockSize));
+            const smallH = Math.max(4, Math.floor(h / blockSize));
+
+            const offscreen = document.createElement('canvas');
+            offscreen.width = smallW;
+            offscreen.height = smallH;
+            const oCtx = offscreen.getContext('2d');
+            oCtx.imageSmoothingEnabled = true;
+            drawCoverToCanvas(loadedSourceImg, oCtx, smallW, smallH);
+
+            pCtx.clearRect(0, 0, w, h);
+            pCtx.imageSmoothingEnabled = false;
+            pCtx.drawImage(offscreen, 0, 0, smallW, smallH, 0, 0, w, h);
+        }
+
+        function applyCurrentStageVisual(url) {
+            if (!loadedSourceImg && currentStage !== 4) return;
+
+            if (currentStage === 1) {
+                renderPixelated(36, 0);
+            } else if (currentStage === 2) {
+                renderPixelated(14, 0);
+            } else if (currentStage === 3) {
+                pixelCanvas.style.display = 'none';
+                revealedImg.style.display = 'block';
+                revealedImg.style.filter = 'blur(5.5px)';
+                if (url) revealedImg.src = url;
+            } else if (currentStage === 4) {
+                pixelCanvas.style.display = 'none';
+                revealedImg.style.display = 'block';
+                revealedImg.style.filter = 'none';
+                if (url) revealedImg.src = url;
+                mysteryLabel.style.display = 'none';
+                revealedName.style.display = 'block';
+                btnReveal.style.display = 'none';
+                btnNextChar.style.display = 'inline-block';
+            }
+        }
+
+        function updateButtonsAndBadge() {
+            btnMediumPixel.disabled = currentStage >= 2;
+            btnLightBlur.disabled = currentStage >= 3;
+            btnReveal.disabled = currentStage >= 4;
+
+            if (currentStage === 1) {
+                stageBadge.textContent = "ÉTAPE 1 : TRÈS PIXELISÉ";
+            } else if (currentStage === 2) {
+                stageBadge.textContent = "ÉTAPE 2 : PIXELISATION MOYENNE";
+            } else if (currentStage === 3) {
+                stageBadge.textContent = "ÉTAPE 3 : LÉGER FLOU";
+            } else {
+                stageBadge.textContent = "PERSONNAGE RÉVÉLÉ";
+            }
+        }
+
+        function setStage(stageNum) {
+            if (stageNum <= currentStage) return;
+            currentStage = stageNum;
+            const char = queue[currentIndex];
+            applyCurrentStageVisual((char.photo || "").trim());
+            updateButtonsAndBadge();
+        }
+
+        function nextCharacter() {
+            currentIndex++;
+            if (currentIndex < queue.length) {
+                loadCharacter(queue[currentIndex]);
+            } else {
+                gameScreen.style.display = 'none';
+                endScreen.style.display = 'block';
+            }
+        }
+
+        document.getElementById('btnStartGame').addEventListener('click', startGame);
+        document.getElementById('btnReplayGame').addEventListener('click', startGame);
+        document.getElementById('btnResetGame').addEventListener('click', resetToIntro);
+
+        btnMediumPixel.addEventListener('click', () => setStage(2));
+        btnLightBlur.addEventListener('click', () => setStage(3));
+        btnReveal.addEventListener('click', () => setStage(4));
+        btnNextChar.addEventListener('click', nextCharacter);
+
+        // --- FOND ANIMÉ ---
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        function resizeBg() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+
+        const streaks = Array.from({ length: 45 }, () => ({
+            x: Math.random() * bgCanvas.width,
+            y: Math.random() * bgCanvas.height,
+            len: Math.random() * 120 + 40,
+            speed: Math.random() * 5 + 2.5,
+            orange: Math.random() > 0.65,
+            alpha: Math.random() * 0.25 + 0.08
+        }));
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            for (const s of streaks) {
+                bgCtx.strokeStyle = s.orange
+                    ? `rgba(255, 89, 0, ${s.alpha})`
+                    : `rgba(0, 229, 255, ${s.alpha})`;
+                bgCtx.lineWidth = 1.5;
+                bgCtx.beginPath();
+                bgCtx.moveTo(s.x, s.y);
+                bgCtx.lineTo(s.x + s.len, s.y);
+                bgCtx.stroke();
+
+                s.x += s.speed;
+                if (s.x > bgCanvas.width) {
+                    s.x = -s.len;
+                    s.y = Math.random() * bgCanvas.height;
+                }
+            }
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+    </script>
+</body>
+</html>

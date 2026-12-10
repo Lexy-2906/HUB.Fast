@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIZ // FAST AND FURIOUS // LEXY.DEV</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #06080d;
+            --bg-card: rgba(10, 14, 24, 0.92);
+            --cyan: #00e5ff;
+            --orange: #ff5900;
+            --orange-bright: #ff9500;
+            --gold: #ffcf70;
+            --red-alert: #ff1e1e;
+            --green-ok: #00ff9d;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--cyan);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px 20px 42px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(0, 229, 255, 0.14), transparent 45%),
+                radial-gradient(circle at 82% 14%, rgba(255, 89, 0, 0.16), transparent 45%),
+                radial-gradient(circle at 50% 88%, rgba(255, 180, 70, 0.10), transparent 55%),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(255, 255, 255, 0.015) 0px,
+                    rgba(255, 255, 255, 0.015) 2px,
+                    transparent 2px,
+                    transparent 10px
+                );
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+            background-size: 100% 3px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* --- BARRE SUPÉRIEURE PERMANENTE --- */
+        .top-nav {
+            z-index: 10;
+            width: 100%;
+            max-width: 1080px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid rgba(255, 89, 0, 0.45);
+        }
+
+        .nav-left, .nav-center, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            background: rgba(8, 12, 20, 0.9);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            padding: 8px 16px;
+            font-size: 0.86rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .btn-nav:hover {
+            background: var(--cyan);
+            color: var(--bg-dark);
+            font-weight: bold;
+            box-shadow: 0 0 16px rgba(0, 229, 255, 0.7);
+        }
+
+        .btn-reset {
+            color: var(--orange-bright);
+            border-color: var(--orange-bright);
+        }
+
+        .btn-reset:hover {
+            background: var(--orange);
+            color: var(--bg-dark);
+            border-color: var(--gold);
+            box-shadow: 0 0 18px rgba(255, 89, 0, 0.85);
+        }
+
+        .dev-badge {
+            color: var(--cyan);
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.85);
+            border: 1px solid rgba(0, 229, 255, 0.55);
+            background: rgba(6, 10, 18, 0.85);
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        /* --- ENCADRÉ ROUGE CLIGNOTANT SONDAGE --- */
+        .poll-alert-banner {
+            z-index: 5;
+            width: 100%;
+            max-width: 1080px;
+            margin-bottom: 22px;
+            padding: 12px 18px;
+            background: rgba(65, 5, 5, 0.88);
+            border: 2px solid var(--red-alert);
+            color: #ffffff;
+            text-align: center;
+            font-size: clamp(0.95rem, 2.2vw, 1.22rem);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-radius: 4px;
+            animation: blinkRedAlert 0.85s infinite alternate;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .alert-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff2a2a;
+            box-shadow: 0 0 12px #ff2a2a;
+            flex-shrink: 0;
+        }
+
+        @keyframes blinkRedAlert {
+            0% {
+                background: rgba(55, 4, 4, 0.78);
+                border-color: #990000;
+                box-shadow: 0 0 8px rgba(255, 30, 30, 0.35);
+                text-shadow: 0 0 6px rgba(255, 60, 60, 0.5);
+            }
+            100% {
+                background: rgba(165, 10, 10, 0.95);
+                border-color: #ff4d4d;
+                box-shadow: 0 0 28px rgba(255, 30, 30, 0.95), inset 0 0 16px rgba(255, 80, 80, 0.45);
+                text-shadow: 0 0 14px #ffffff, 0 0 22px #ff1e1e;
+            }
+        }
+
+        .main-container {
+            z-index: 3;
+            width: 100%;
+            max-width: 920px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- ÉCRAN D'ACCUEIL --- */
+        #introScreen {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            border-top: 4px solid var(--orange);
+            clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+            padding: 36px 30px;
+            text-align: center;
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.88), inset 0 0 30px rgba(0, 229, 255, 0.08);
+            backdrop-filter: blur(6px);
+        }
+
+        .intro-kicker {
+            color: var(--gold);
+            font-size: 0.85rem;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        #introScreen h1 {
+            font-size: clamp(2rem, 5vw, 3.1rem);
+            font-weight: normal;
+            color: var(--white);
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            text-shadow: 0 0 16px rgba(0, 229, 255, 0.85), 0 0 32px rgba(255, 89, 0, 0.7);
+            margin-bottom: 24px;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(5, 8, 15, 0.85);
+            border: 1px solid rgba(255, 149, 0, 0.38);
+            padding: 22px 24px;
+            margin-bottom: 28px;
+            line-height: 1.65;
+        }
+
+        .rules-box h2 {
+            color: var(--orange-bright);
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 149, 0, 0.25);
+            padding-bottom: 6px;
+        }
+
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #e6f4ff;
+            font-size: 0.95rem;
+        }
+
+        .rules-list li::before {
+            content: "► ";
+            color: var(--cyan);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--orange), #ff2a00);
+            color: var(--white);
+            border: 2px solid var(--gold);
+            padding: 15px 34px;
+            font-size: 1.12rem;
+            font-weight: bold;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+            box-shadow: 0 0 26px rgba(255, 89, 0, 0.7);
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.04);
+            background: linear-gradient(135deg, var(--cyan), #0099cc);
+            color: var(--bg-dark);
+            border-color: var(--white);
+            box-shadow: 0 0 34px rgba(0, 229, 255, 0.88);
+        }
+
+        /* --- ZONE DE JEU --- */
+        #gameScreen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hud-bar {
+            width: 100%;
+            background: rgba(8, 12, 20, 0.9);
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            border-left: 5px solid var(--orange);
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hud-counter {
+            font-size: 1.05rem;
+            color: var(--white);
+            letter-spacing: 2.5px;
+        }
+
+        .hud-score {
+            font-size: 0.95rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            background: rgba(255, 89, 0, 0.18);
+            border: 1px solid var(--orange-bright);
+            padding: 4px 12px;
+        }
+
+        .question-card {
+            width: 100%;
+            background: var(--bg-card);
+            border: 2px solid rgba(0, 229, 255, 0.5);
+            clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+            padding: 30px 26px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.88), inset 0 0 26px rgba(0, 229, 255, 0.08);
+        }
+
+        .question-tag {
+            font-size: 0.8rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: clamp(1.2rem, 2.8vw, 1.62rem);
+            color: var(--white);
+            line-height: 1.5;
+            letter-spacing: 1px;
+            margin-bottom: 26px;
+            max-width: 780px;
+        }
+
+        .answers-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 680px) {
+            .answers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .answer-btn {
+            background: rgba(8, 13, 24, 0.92);
+            color: var(--white);
+            border: 2px solid rgba(0, 229, 255, 0.5);
+            padding: 16px 18px;
+            text-align: left;
+            cursor: pointer;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            transition: all 0.22s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .answer-prefix {
+            font-size: 0.8rem;
+            color: var(--cyan);
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .answer-label {
+            font-size: 1.02rem;
+            color: var(--white);
+            line-height: 1.35;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            border-color: var(--orange-bright);
+            background: rgba(255, 89, 0, 0.18);
+            box-shadow: 0 0 20px rgba(255, 149, 0, 0.4);
+        }
+
+        .answer-btn:disabled {
+            cursor: default;
+            opacity: 0.55;
+        }
+
+        .answer-btn.picked-correct {
+            opacity: 1;
+            border-color: var(--green-ok);
+            background: rgba(0, 255, 157, 0.18);
+            box-shadow: 0 0 22px rgba(0, 255, 157, 0.5);
+        }
+
+        .answer-btn.picked-correct .answer-prefix,
+        .answer-btn.picked-correct .answer-label {
+            color: var(--green-ok);
+        }
+
+        .answer-btn.picked-wrong {
+            opacity: 1;
+            border-color: var(--red-alert);
+            background: rgba(255, 30, 30, 0.2);
+            box-shadow: 0 0 22px rgba(255, 30, 30, 0.5);
+        }
+
+        .answer-btn.picked-wrong .answer-prefix,
+        .answer-btn.picked-wrong .answer-label {
+            color: #ff6b6b;
+        }
+
+        .answer-btn.reveal-answer {
+            opacity: 1;
+            border-color: var(--gold);
+        }
+
+        .answer-btn.reveal-answer .answer-prefix,
+        .answer-btn.reveal-answer .answer-label {
+            color: var(--gold);
+        }
+
+        .feedback-box {
+            display: none;
+            width: 100%;
+            background: rgba(5, 8, 15, 0.9);
+            border-left: 4px solid var(--gold);
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            text-align: left;
+            color: #e6f4ff;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .feedback-status {
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .btn-next {
+            display: none;
+            background: linear-gradient(135deg, var(--cyan), #0099cc);
+            color: var(--bg-dark);
+            border: 2px solid var(--white);
+            padding: 13px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .btn-next:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 24px rgba(0, 229, 255, 0.85);
+        }
+
+        /* --- ÉCRAN DE FIN PLEIN ÉCRAN --- */
+        #resultOverlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(20, 24, 38, 0.97) 0%, rgba(4, 6, 10, 0.99) 100%);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px 30px;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        #resultOverlay.active {
+            display: flex;
+            animation: fadeInResult 0.4s ease forwards;
+        }
+
+        @keyframes fadeInResult {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-box {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(10, 14, 24, 0.92);
+            border: 2px solid var(--cyan);
+            clip-path: polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px);
+            padding: 40px 28px;
+            box-shadow: 0 0 45px rgba(0, 229, 255, 0.3), 0 0 70px rgba(255, 89, 0, 0.22);
+        }
+
+        .result-title {
+            font-size: clamp(2rem, 5.5vw, 3.4rem);
+            color: var(--white);
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            text-shadow: 0 0 18px var(--cyan), 0 0 36px var(--orange);
+            margin-bottom: 16px;
+        }
+
+        .result-score {
+            font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+            color: var(--gold);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .result-sub {
+            font-size: 1rem;
+            color: var(--cyan);
+            letter-spacing: 2.5px;
+            margin-bottom: 32px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- BARRE SUPÉRIEURE PERMANENTE -->
+    <header class="top-nav">
+        <div class="nav-left">
+            <a href="index.html" class="btn-nav">◄ ACCUEIL HUB</a>
+        </div>
+        <div class="nav-center">
+            <button type="button" class="btn-nav btn-reset" id="btnResetGame">↺ RÉINITIALISER</button>
+        </div>
+        <div class="nav-right">
+            <span class="dev-badge">DEV: LEXY.DEV</span>
+        </div>
+    </header>
+
+    <!-- ENCADRÉ ROUGE CLIGNOTANT SONDAGE -->
+    <div class="poll-alert-banner">
+        <span class="alert-dot"></span>
+        <span>RÉPONDRE DANS LE SONDAGE EN HAUT À GAUCHE</span>
+        <span class="alert-dot"></span>
+    </div>
+
+    <main class="main-container">
+        <!-- ÉCRAN D'ACCUEIL DU JEU -->
+        <section id="introScreen">
+            <div class="intro-kicker">MODULE 04 // 30 QUESTIONS // SAGA COMPLÈTE (1 À 10)</div>
+            <h1>QUIZ FAST & FURIOUS</h1>
+
+            <div class="rules-box">
+                <h2>RÈGLES DU QUIZ</h2>
+                <ul class="rules-list">
+                    <li><strong>30 questions</strong> couvrant l'ensemble des <strong>10 films</strong> de Fast & Furious, mélangées aléatoirement à chaque partie.</li>
+                    <li>Chaque question propose <strong>4 choix</strong> affichés sous les libellés <strong>Réponse 1</strong>, <strong>Réponse 2</strong>, <strong>Réponse 3</strong> et <strong>Réponse 4</strong>.</li>
+                    <li>La position de la bonne réponse change aléatoirement à chaque question, sans aucune présélection.</li>
+                    <li>Les joueurs votent dans le <strong>sondage en haut à gauche</strong>, puis tu cliques sur la réponse pour valider et voir le score final en grand écran.</li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn-primary" id="btnStartGame">
+                LANCER LE QUIZ (30 QUESTIONS)
+            </button>
+        </section>
+
+        <!-- ZONE DE JEU -->
+        <section id="gameScreen">
+            <div class="hud-bar">
+                <span class="hud-counter" id="qCounter">QUESTION 1 / 30</span>
+                <span class="hud-score" id="scoreHud">SCORE : 0 / 30</span>
+            </div>
+
+            <div class="question-card">
+                <div class="question-tag" id="filmTag">SAGA FAST & FURIOUS</div>
+                <div class="question-text" id="questionText">Chargement de la question...</div>
+
+                <div class="answers-grid" id="answersGrid"></div>
+
+                <div class="feedback-box" id="feedbackBox">
+                    <div class="feedback-status" id="feedbackStatus"></div>
+                    <div id="feedbackDetail"></div>
+                </div>
+
+                <button type="button" class="btn-next" id="btnNextQ">QUESTION SUIVANTE ►</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ÉCRAN FINAL PLEIN ÉCRAN -->
+    <div id="resultOverlay">
+        <div class="result-box">
+            <div class="result-title">QUIZ TERMINÉ</div>
+            <div class="result-score" id="resultScore">SCORE : 0 / 30</div>
+            <div class="result-sub" id="resultSub">SAGA COMPLÈTE // 10 FILMS</div>
+            <div class="result-actions">
+                <button type="button" class="btn-primary" id="btnReplayGame">NOUVEAU QUIZ ALÉATOIRE</button>
+                <a href="index.html" class="btn-nav">◄ RETOUR ACCUEIL HUB</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUIZ_30 = [
+            {
+                film: "FAST & FURIOUS 4 (2009)",
+                question: "Quel modèle de voiture Dominic Toretto reconstruit-il avec son père dans Fast & Furious 4 pour la course d'entrée ?",
+                correct: "Chevrolet Chevelle SS 1970",
+                wrong: [
+                    "Dodge Charger R/T 1970",
+                    "Buick Grand National GNX",
+                    "Ford Mustang Fastback 1969"
+                ]
+            },
+            {
+                film: "THE FAST AND THE FURIOUS (2001)",
+                question: "Dans le premier Fast and Furious (2001), quel est le type de course où Brian O'Conner mise sa voiture et perd face à Dominic Toretto ?",
+                correct: "La course pour le « 10 secondes » (la finale de la soirée)",
+                wrong: [
+                    "La course d'ouverture contre Johnny Tran",
+                    "Le duel dans le désert de Salton Sea",
+                    "La course sur le pont de Long Beach"
+                ]
+            },
+            {
+                film: "FAST FIVE (2011)",
+                question: "Quel est le nom du trafiquant brésilien de Fast Five (2011) dont le coffre rempli de millions est dérobé à travers Rio ?",
+                correct: "Hernan Reyes",
+                wrong: [
+                    "Arturo Braga",
+                    "Carlos Mendoza",
+                    "Rafael Delgado"
+                ]
+            },
+            {
+                film: "2 FAST 2 FURIOUS (2003)",
+                question: "Dans 2 Fast 2 Furious (2003), quelle couleur porte la Mitsubishi Lancer Evolution VII conduite par Brian O'Conner ?",
+                correct: "Argentée avec bandes bleues",
+                wrong: [
+                    "Bleue nuit avec bandes blanches",
+                    "Verte pomme avec capot noir",
+                    "Jaune canari avec jantes chromées"
+                ]
+            },
+            {
+                film: "FURIOUS 7 (2015)",
+                question: "Quel est le nom du programme informatique convoité dans Furious 7 (2015) qui permet de localiser n'importe qui sur Terre ?",
+                correct: "L'Œil de Dieu",
+                wrong: [
+                    "Le Projet Ares",
+                    "La Clé d'Orphée",
+                    "Le Système Janus"
+                ]
+            },
+            {
+                film: "TOKYO DRIFT (2006)",
+                question: "Dans Tokyo Drift (2006), qui est le propriétaire d'origine de la Nissan Silvia S15 (Mona Lisa) que Sean Boswell répare avec Han ?",
+                correct: "Han Lue",
+                wrong: [
+                    "Takashi",
+                    "Twinkie",
+                    "Earl Hu"
+                ]
+            },
+            {
+                film: "FAST & FURIOUS 4 (2009)",
+                question: "Quel est le nom du baron de la drogue qui dirige le cartel d'héroïne entre le Mexique et les États-Unis dans Fast & Furious 4 ?",
+                correct: "Arturo Braga",
+                wrong: [
+                    "Hernan Reyes",
+                    "Carter Verone",
+                    "Dante Reyes"
+                ]
+            },
+            {
+                film: "FAST & FURIOUS 6 (2013)",
+                question: "Dans Fast & Furious 6 (2013), quel gros avion de transport l'équipe de Dom et Hobbs affronte-t-elle sur une piste d'atterrissage ?",
+                correct: "Un Antonov An-124",
+                wrong: [
+                    "Un Boeing C-17 Globemaster",
+                    "Un Lockheed C-130 Hercules",
+                    "Un Tupolev Tu-160"
+                ]
+            },
+            {
+                film: "THE FATE OF THE FURIOUS (2017)",
+                question: "Dans Fast & Furious 8 (2017), quelle base navale / quel site abrite le sous-marin nucléaire russe pris pour cible à la fin du film ?",
+                correct: "La base navale de Vladivostok",
+                wrong: [
+                    "La base de Mourmansk",
+                    "Le port de Saint-Pétersbourg",
+                    "L'île de Wrangel"
+                ]
+            },
+            {
+                film: "F9 (2021)",
+                question: "Dans F9 (2021), quel est le nom du dispositif de contrôle satellitaire développé par Otto Göhr ?",
+                correct: "Le projet Ares",
+                wrong: [
+                    "Le programme Chronos",
+                    "Le réseau Valkyrie",
+                    "Le module Titan"
+                ]
+            },
+            {
+                film: "FAST X (2023)",
+                question: "Dans Fast X (2023), quel est le lien exact entre Dante Reyes et le braquage de Rio dans Fast Five ?",
+                correct: "Il est le fils d'Hernan Reyes, présent à Rio lors du vol du coffre",
+                wrong: [
+                    "Il était le chauffeur personnel d'Arturo Braga",
+                    "Il est le frère cadet de Reyes",
+                    "Il était l'officier de police qui a arrêté Dom au Brésil"
+                ]
+            },
+            {
+                film: "THE FAST AND THE FURIOUS (2001)",
+                question: "Dans le premier film (2001), quel est le nom de la boutique / du garage tenu par Hector où se retrouvent les pilotes ?",
+                correct: "Racer's Edge",
+                wrong: [
+                    "Toretto's Garage",
+                    "South Central Motors",
+                    "Sunset Pit Stop"
+                ]
+            },
+            {
+                film: "2 FAST 2 FURIOUS (2003)",
+                question: "Dans 2 Fast 2 Furious, quel est l'acteur qui incarne le personnage surnommé « Slap Jack » ?",
+                correct: "Michael Ealy",
+                wrong: [
+                    "Amaury Nolasco",
+                    "Devon Aoki",
+                    "Sung Kang"
+                ]
+            },
+            {
+                film: "TOKYO DRIFT (2006)",
+                question: "Dans Tokyo Drift, quel est le modèle de la voiture de Takashi, le Drift King ?",
+                correct: "Nissan Fairlady Z (Z33 / 350Z)",
+                wrong: [
+                    "Toyota Supra MK4",
+                    "Mazda RX-7 FD",
+                    "Mitsubishi Lancer Evolution IX"
+                ]
+            },
+            {
+                film: "FAST FIVE (2011)",
+                question: "Dans Fast Five, où se trouve le coffre fort d'Hernan Reyes avant d'être traîné dans les rues de Rio ?",
+                correct: "Dans un commissariat de police de Rio",
+                wrong: [
+                    "Dans la banque centrale de São Paulo",
+                    "À bord d'un cargo dans le port de Santos",
+                    "Dans une villa sur le Pain de Sucre"
+                ]
+            },
+            {
+                film: "FAST & FURIOUS 6 (2013)",
+                question: "Dans Fast & Furious 6, quel est le nom du mercenaire qui dirige l'équipe utilisant des voitures rampantes (« flip cars ») ?",
+                correct: "Owen Shaw",
+                wrong: [
+                    "Deckard Shaw",
+                    "Mose Jakande",
+                    "Connor Rhodes"
+                ]
+            },
+            {
+                film: "FURIOUS 7 (2015)",
+                question: "Dans Furious 7, quel est le nom du chef mercenaire qui traque l'équipe avec un hélicoptère armé et un drone dans le canyon ?",
+                correct: "Mose Jakande",
+                wrong: [
+                    "Owen Shaw",
+                    "Kiet",
+                    "Zizi"
+                ]
+            },
+            {
+                film: "THE FATE OF THE FURIOUS (2017)",
+                question: "Dans Fast & Furious 8, quel est le prénom du fils de Dominic Toretto et Elena Neves ?",
+                correct: "Brian",
+                wrong: [
+                    "Little Dom",
+                    "Jack",
+                    "Marcos"
+                ]
+            },
+            {
+                film: "F9 (2021)",
+                question: "Dans F9, dans quelle ville se déroule la poursuite finale impliquant le camion blindé d'Otto Göhr ?",
+                correct: "Tbilissi (en Géorgie)",
+                wrong: [
+                    "Dubrovnik (en Croatie)",
+                    "Édimbourg (en Écosse)",
+                    "Reykjavík (en Islande)"
+                ]
+            },
+            {
+                film: "FAST X (2023)",
+                question: "Dans Fast X, quel personnage aide Dom et Little Brian à s'échapper en Italie avant l'explosion de la bombe ?",
+                correct: "Isabel Neves",
+                wrong: [
+                    "Tess",
+                    "Aimes",
+                    "Leysa"
+                ]
+            },
+            {
+                film: "THE FAST AND THE FURIOUS (2001)",
+                question: "Dans The Fast and the Furious (2001), que mise-t-on lors de la course contre Johnny Tran ?",
+                correct: "Les titres de propriété des voitures (« pink slips »)",
+                wrong: [
+                    "50 000 dollars en liquide",
+                    "100 000 dollars",
+                    "Un chargement de lecteurs DVD"
+                ]
+            },
+            {
+                film: "2 FAST 2 FURIOUS (2003)",
+                question: "Dans 2 Fast 2 Furious, comment Brian et Roman échappent-ils à Carter Verone lors de la séquence finale ?",
+                correct: "En sautant par-dessus un pont-levis avec la Yenko Camaro",
+                wrong: [
+                    "En plongeant dans la baie avec un hydroglisseur",
+                    "En traversant un cargo en mouvement",
+                    "En empruntant un tunnel du métro de Miami"
+                ]
+            },
+            {
+                film: "TOKYO DRIFT (2006)",
+                question: "Dans Tokyo Drift, quel est le surnom du personnage qui aide Sean à s'intégrer à Tokyo et vend des objets importés ?",
+                correct: "Twinkie",
+                wrong: [
+                    "Earl",
+                    "Kamata",
+                    "Morimoto"
+                ]
+            },
+            {
+                film: "FAST & FURIOUS 4 (2009)",
+                question: "Dans Fast & Furious 4, quel est le nom du lieutenant / passeur qui fait passer la drogue à travers les tunnels entre le Mexique et les États-Unis ?",
+                correct: "Fenix Rise",
+                wrong: [
+                    "Ramon Campos",
+                    "Gato",
+                    "Braga"
+                ]
+            },
+            {
+                film: "FAST FIVE (2011)",
+                question: "Dans Fast Five, quels membres de l'équipe rejoignent Dom et Brian à Rio pour le braquage du coffre ?",
+                correct: "Gisele Yashar, Han, Roman et Tej",
+                wrong: [
+                    "Uniquement Luke Hobbs et Elena Neves",
+                    "Uniquement Deckard Shaw et Ramsey",
+                    "Uniquement Sean Boswell et Twinkie"
+                ]
+            },
+            {
+                film: "FAST & FURIOUS 6 (2013)",
+                question: "Dans Fast & Furious 6, où a lieu la scène finale sur la piste d'avion où Brian et Dom affrontent Owen Shaw ?",
+                correct: "Sur un aérodrome / base aérienne près de Londres",
+                wrong: [
+                    "Sur l'aéroport international de Madrid",
+                    "Sur une piste dans le désert du Nevada",
+                    "Sur le tarmac de l'aéroport de Tokyo"
+                ]
+            },
+            {
+                film: "FURIOUS 7 (2015)",
+                question: "Dans Furious 7, dans quelle ville se déroule la confrontation finale entre la famille Toretto et les hommes de Jakande ?",
+                correct: "Los Angeles",
+                wrong: [
+                    "Abou Dabi",
+                    "Londres",
+                    "Tokyo"
+                ]
+            },
+            {
+                film: "THE FATE OF THE FURIOUS (2017)",
+                question: "Dans Fast & Furious 8, quel est le nom de l'agent gouvernemental qui épaule / remplace Mr. Nobody dans l'ombre ?",
+                correct: "Eric Reisner",
+                wrong: [
+                    "Luke Hobbs",
+                    "Deckard Shaw",
+                    "Cipher"
+                ]
+            },
+            {
+                film: "F9 (2021)",
+                question: "Dans F9, quelle particularité possède la voiture Pontiac Fiero utilisée par Roman et Tej dans le film ?",
+                correct: "Elle est équipée d'un moteur-fusée et envoyée en orbite basse",
+                wrong: [
+                    "Elle est entièrement submersible",
+                    "Elle roule sur deux roues latérales",
+                    "Elle est blindée au titane avec tourelle laser"
+                ]
+            },
+            {
+                film: "FAST X (2023)",
+                question: "Dans Fast X, quel personnage de l'agence travaille aux côtés de Tess (la fille de Mr. Nobody) ?",
+                correct: "Aimes",
+                wrong: [
+                    "Eric Reisner",
+                    "Cipher",
+                    "Ramsey"
+                ]
+            }
+        ];
+
+        const introScreen = document.getElementById('introScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultOverlay = document.getElementById('resultOverlay');
+
+        const qCounter = document.getElementById('qCounter');
+        const scoreHud = document.getElementById('scoreHud');
+        const filmTag = document.getElementById('filmTag');
+        const questionText = document.getElementById('questionText');
+        const answersGrid = document.getElementById('answersGrid');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const feedbackStatus = document.getElementById('feedbackStatus');
+        const feedbackDetail = document.getElementById('feedbackDetail');
+        const btnNextQ = document.getElementById('btnNextQ');
+
+        let deck = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+        let currentCorrectText = "";
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame() {
+            deck = shuffleArray(QUIZ_30);
+            currentIndex = 0;
+            score = 0;
+            answered = false;
+
+            resultOverlay.classList.remove('active');
+            introScreen.style.display = 'none';
+            gameScreen.style.display = 'flex';
+            renderQuestion();
+        }
+
+        function resetToIntro() {
+            answered = false;
+            resultOverlay.classList.remove('active');
+            gameScreen.style.display = 'none';
+            introScreen.style.display = 'block';
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const q = deck[currentIndex];
+            currentCorrectText = q.correct;
+
+            qCounter.textContent = `QUESTION ${currentIndex + 1} / ${deck.length}`;
+            scoreHud.textContent = `SCORE : ${score} / ${deck.length}`;
+            filmTag.textContent = q.film;
+            questionText.textContent = q.question;
+
+            feedbackBox.style.display = 'none';
+            btnNextQ.style.display = 'none';
+            btnNextQ.textContent = currentIndex === deck.length - 1
+                ? "VOIR LE SCORE FINAL ►"
+                : "QUESTION SUIVANTE ►";
+
+            // Mélange aléatoire des 4 réponses à chaque question (aucune présélection)
+            const shuffledChoices = shuffleArray([
+                { text: q.correct, isCorrect: true },
+                ...q.wrong.map(w => ({ text: w, isCorrect: false }))
+            ]);
+
+            answersGrid.innerHTML = "";
+            shuffledChoices.forEach((choice, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "answer-btn";
+                btn.dataset.correct = String(choice.isCorrect);
+
+                const prefixSpan = document.createElement("span");
+                prefixSpan.className = "answer-prefix";
+                prefixSpan.textContent = `Réponse ${idx + 1}`;
+
+                const labelSpan = document.createElement("span");
+                labelSpan.className = "answer-label";
+                labelSpan.textContent = choice.text;
+
+                btn.appendChild(prefixSpan);
+                btn.appendChild(labelSpan);
+                btn.addEventListener("click", () => handleAnswer(choice.isCorrect, btn));
+                answersGrid.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(isCorrect, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            if (isCorrect) {
+                score++;
+                scoreHud.textContent = `SCORE : ${score} / ${deck.length}`;
+            }
+
+            const allBtns = answersGrid.querySelectorAll(".answer-btn");
+            allBtns.forEach(b => {
+                b.disabled = true;
+                const btnIsCorrect = b.dataset.correct === "true";
+                if (b === clickedBtn) {
+                    b.classList.add(isCorrect ? "picked-correct" : "picked-wrong");
+                } else if (btnIsCorrect) {
+                    b.classList.add("reveal-answer");
+                }
+            });
+
+            feedbackBox.style.display = "block";
+            feedbackStatus.textContent = isCorrect ? "BONNE RÉPONSE (+1)" : "MAUVAISE RÉPONSE (0)";
+            feedbackStatus.style.color = isCorrect ? "var(--green-ok)" : "#ff5252";
+            feedbackDetail.textContent = `Bonne réponse : ${currentCorrectText}`;
+
+            btnNextQ.style.display = "inline-block";
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < deck.length) {
+                renderQuestion();
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            document.getElementById("resultScore").textContent = `SCORE : ${score} / ${deck.length}`;
+            document.getElementById("resultSub").textContent = `SAGA FAST & FURIOUS // ${score} BONNES RÉPONSES SUR ${deck.length}`;
+            resultOverlay.classList.add("active");
+        }
+
+        document.getElementById("btnStartGame").addEventListener("click", startGame);
+        document.getElementById("btnReplayGame").addEventListener("click", startGame);
+        document.getElementById("btnResetGame").addEventListener("click", resetToIntro);
+        btnNextQ.addEventListener("click", nextQuestion);
+
+        // --- FOND ANIMÉ ---
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        function resizeBg() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+
+        const streaks = Array.from({ length: 45 }, () => ({
+            x: Math.random() * bgCanvas.width,
+            y: Math.random() * bgCanvas.height,
+            len: Math.random() * 120 + 40,
+            speed: Math.random() * 5 + 2.5,
+            orange: Math.random() > 0.65,
+            alpha: Math.random() * 0.25 + 0.08
+        }));
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            for (const s of streaks) {
+                bgCtx.strokeStyle = s.orange
+                    ? `rgba(255, 89, 0, ${s.alpha})`
+                    : `rgba(0, 229, 255, ${s.alpha})`;
+                bgCtx.lineWidth = 1.5;
+                bgCtx.beginPath();
+                bgCtx.moveTo(s.x, s.y);
+                bgCtx.lineTo(s.x + s.len, s.y);
+                bgCtx.stroke();
+
+                s.x += s.speed;
+                if (s.x > bgCanvas.width) {
+                    s.x = -s.len;
+                    s.y = Math.random() * bgCanvas.height;
+                }
+            }
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+    </script>
+</body>
+</html>
